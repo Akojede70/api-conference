@@ -3,9 +3,9 @@ import React, { useState } from "react";
 
 interface SearchFilterProps {
   placeholder?: string;
-  // eslint-disable-next-line no-unused-vars
+
   onSearchChange: (value: string) => void;
-  // eslint-disable-next-line no-unused-vars
+
   onFilterChange: (value: string) => void;
   filterOptions: { value: string; label: string }[];
   filterLabel?: string;

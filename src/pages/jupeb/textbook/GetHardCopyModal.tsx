@@ -6,9 +6,6 @@ import { useSelector } from "react-redux";
 import type { ReduxStore } from "../../../redux/store";
 import { statesAndLGAs } from "../../../utils/constants";
 
-import PaystackPop from "@paystack/inline-js";
-// import { subscription } from "../../../service/subscription";
-// import type { PayStackWebhookInterface } from "../../../types/subscription";
 import Alert from "../../../components/helpers/alert";
 import { getDeliveryRange } from "../../../utils/getDeliveryRange";
 import Spinner from "../../../components/helpers/spinner";
@@ -16,7 +13,7 @@ import type {
   BookOrderSubjectItem,
   GetHardCopyModalProps,
 } from "../../../types/textbook";
-import { PaystackIcon, MonnifyIcon } from "../../../assets/icon";
+import { MonnifyIcon } from "../../../assets/icon";
 import { initializeMonnifyTransaction } from "../../../service/payment";
 
 type StateName = keyof typeof statesAndLGAs;
@@ -29,12 +26,9 @@ export const GetHardCopyModal: React.FC<GetHardCopyModalProps> = ({
   onPaymentResult,
   type,
 }) => {
-  const {
-    userId,
-    program,
-    email,
-    firstName, lastName
-  } = useSelector((state: ReduxStore) => state.auth);
+  const { userId, program, email, firstName, lastName } = useSelector(
+    (state: ReduxStore) => state.auth,
+  );
   /** Selected titles → quantity (each selected line has qty ≥ 1). */
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -42,9 +36,7 @@ export const GetHardCopyModal: React.FC<GetHardCopyModalProps> = ({
   const [lga, setLga] = useState("");
   const [nearestPark, setNearestPark] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [selectedMethod, setSelectedMethod] = useState<"Paystack" | "Monnify">(
-    "Paystack",
-  );
+  const [selectedMethod, setSelectedMethod] = useState<"Monnify">("Monnify");
   const [loading, setLoading] = useState<{ bookList: boolean }>({
     bookList: false,
   });
@@ -72,15 +64,6 @@ export const GetHardCopyModal: React.FC<GetHardCopyModalProps> = ({
   const selectedTitles = Object.keys(quantities).filter(
     (t) => (quantities[t] ?? 0) > 0,
   );
-
-  const resetForm = () => {
-    setQuantities({});
-    setState("");
-    setLga("");
-    setNearestPark("");
-    setPhoneNumber("");
-    setDropdownOpen(false);
-  };
 
   const category = program;
   const deliveryFee = 2000;
@@ -212,78 +195,30 @@ export const GetHardCopyModal: React.FC<GetHardCopyModalProps> = ({
       date: rangeText,
     };
 
-    if (selectedMethod === "Monnify") {
-      setSubmitting(true);
-      try {
-        const { checkoutUrl } = await initializeMonnifyTransaction({
-          amount: totalPrice,
-          paymentDescription: `${type === "pastquestion" ? "Past question" : "Textbook"} hard copy order`,
-          redirectUrl: window.location.href,
-          metadata,
-        });
-        window.location.href = checkoutUrl;
-      } catch (error) {
-        void error;
-        setSubmitting(false);
-        setAlert({
-          message: "Unable to start Monnify payment. Please try again.",
-          status: "error",
-        });
-        setTimeout(() => {
-          setAlert(null);
-        }, 5000);
-      }
-      return;
-    }
-
-    const reference = `REF-order-${Math.floor(Math.random() * 100000)}`;
-
-    const paystack = new PaystackPop();
-
     setSubmitting(true);
-
-    paystack.newTransaction({
-      key: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY!,
-      email: String(email),
-      amount: totalPrice * 100,
-      reference,
-      metadata: metadata as any,
-      onSuccess: async () => {
-        setSubmitting(false);
-        setShowLoadingModal(true);
-
-        try {
-          // Simulate loading for 7 seconds, then success modal
-          setTimeout(() => {
-            setShowLoadingModal(false);
-            setShowCongratsModal(true);
-
-            setTimeout(() => {
-              setShowCongratsModal(false);
-              resetForm();
-              onClose();
-            }, 7000);
-          }, 7000);
-        } catch (error) {
-          void error;
-          setAlert({
-            message: "Payment succeeded, but verification failed.",
-            status: "error",
-          });
-          onPaymentResult(
-            "Payment succeeded, but verification failed.",
-            "error",
-          );
-          setAlert(null);
-        }
-      },
-      onCancel: () => {
-        setSubmitting(false);
-        setAlert({ message: "Payment cancelled", status: "error" });
-        onPaymentResult("Payment cancelled", "error");
+    try {
+      const { checkoutUrl } = await initializeMonnifyTransaction({
+        amount: totalPrice,
+        paymentDescription: `${type === "pastquestion" ? "Past question" : "Textbook"} hard copy order`,
+        redirectUrl: window.location.href,
+        metadata,
+      });
+      window.location.href = checkoutUrl;
+    } catch (error) {
+      void error;
+      setSubmitting(false);
+      setAlert({
+        message: "Unable to start Monnify payment. Please try again.",
+        status: "error",
+      });
+      onPaymentResult(
+        "Unable to start Monnify payment. Please try again.",
+        "error",
+      );
+      setTimeout(() => {
         setAlert(null);
-      },
-    });
+      }, 5000);
+    }
   };
 
   useEffect(() => {
@@ -619,25 +554,24 @@ export const GetHardCopyModal: React.FC<GetHardCopyModalProps> = ({
           <label className="block text-gray-600 mb-2 text-sm">
             Payment Method
           </label>
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { name: "Paystack" as const, icon: PaystackIcon },
-              { name: "Monnify" as const, icon: MonnifyIcon },
-            ].map(({ name, icon: Icon }) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => setSelectedMethod(name)}
-                className={`flex items-center justify-center gap-2 border rounded-xl py-3 font-medium transition-all cursor-pointer ${
-                  selectedMethod === name
-                    ? "border-blue-600 bg-blue-50 text-blue-700"
-                    : "border-gray-200 hover:border-blue-400"
-                }`}
-              >
-                <Icon />
-                <span>{name}</span>
-              </button>
-            ))}
+          <div className="flex justify-center gap-3">
+            {[{ name: "Monnify" as const, icon: MonnifyIcon }].map(
+              ({ name, icon: Icon }) => (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => setSelectedMethod(name)}
+                  className={`flex items-center justify-center gap-2 border rounded-xl py-3 px-8 w-full max-w-[220px] font-medium transition-all cursor-pointer ${
+                    selectedMethod === name
+                      ? "border-blue-600 bg-blue-50 text-blue-700"
+                      : "border-gray-200 hover:border-blue-400"
+                  }`}
+                >
+                  <Icon />
+                  <span>{name}</span>
+                </button>
+              ),
+            )}
           </div>
         </div>
 

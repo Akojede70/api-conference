@@ -39,12 +39,11 @@ const ResetPassword = () => {
           setShowAlert(false);
           navigate("../reset-password-verification");
         }, 3000);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (error: any) {
         if (error.response) {
           setShowAlert(true);
           setAlertMessage(
-            error?.response?.data?.message || "Something went wrong"
+            error?.response?.data?.message || "Something went wrong",
           );
           setAlertStatus("error");
           setTimeout(() => setShowAlert(false), 4000);

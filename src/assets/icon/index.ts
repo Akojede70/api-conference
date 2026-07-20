@@ -71,7 +71,6 @@ export { default as Check } from "./check";
 export { default as IconForReferral } from "./referral";
 export { default as AlatPayIcon } from "./alatpay";
 export { default as FlutterWaveIcon } from "./flutterwave";
-export { default as PaystackIcon } from "./paystack";
 export { default as MonnifyIcon } from "./monnify";
 export { default as RedStreakIcon } from "./red-streak";
 export { default as QuizIcon } from "./quiz-icon";

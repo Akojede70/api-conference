@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
 import { useSelector } from "react-redux";
-import PaystackPop from "@paystack/inline-js";
 import {
   // AttendedIcon,
   CalendarIcon,
@@ -12,14 +11,14 @@ import {
 import Layout from "../../../components/layout/layout";
 import { Button, Modal } from "../../../components/shared";
 import { Services } from "../../../service";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { PAYSTACK_PUBLIC_KEY } from "../../../config/config";
 import Alert from "../../../components/helpers/alert";
 import { Congratulations } from "../../../assets/icon";
-import paystack from "../../../assets/icon/paystack";
 import monnify from "../../../assets/icon/monnify";
 import referralPoint from "../../../assets/icon/referralPoint";
-import { pointPayment, initializeMonnifyTransaction } from "../../../service/payment";
+import {
+  pointPayment,
+  initializeMonnifyTransaction,
+} from "../../../service/payment";
 
 interface ReduxStore {
   auth: {
@@ -87,10 +86,9 @@ const SubscriptionModal: React.FC<{
     message: string;
     status: string;
   } | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(false);
   const refPoint = useSelector((state: ReduxStore) => state.auth.refPoint);
   const paymentOptions = [
-    { name: "Paystack", icon: paystack },
     { name: "Monnify", icon: monnify },
     { name: "Referral Points", icon: referralPoint },
     // { name: "Flutterwave", icon: flutterwave },
@@ -102,83 +100,11 @@ const SubscriptionModal: React.FC<{
         message: "Please select duration and payment method.",
         status: "error",
       });
-    if (selectedMethod === "Paystack") {
-      paystackPayment();
-    } else if (selectedMethod === "Monnify") {
+    if (selectedMethod === "Monnify") {
       monnifyPayment();
     } else if (selectedMethod === "Referral Points") {
       hanlePointPayment();
     }
-  };
-
-  // paystack section
-  const paystackPayment = async () => {
-    if (!selectedPeriod || !selectedMethod)
-      return setAlert({
-        message: "Please select payment method.",
-        status: "error",
-      });
-    const selectedPrice = classItem.price.find(
-      (p: any) => p.period.toLowerCase() === selectedPeriod.toLowerCase(),
-    );
-
-    if (!selectedPrice)
-      return setAlert({
-        message: "Invalid payment period selected.",
-        status: "error",
-      });
-
-    const paystackPop = new PaystackPop();
-    const reference = `REF-class-sub-${Math.floor(Math.random() * 100000)}`;
-    paystackPop.newTransaction({
-      key: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY!,
-      reference,
-      amount: selectedPrice.amount * 100,
-      email: String(email),
-      metadata: {
-        id: Number(userId),
-        email: String(email),
-        userId: Number(userId),
-        userName: firstName,
-        type: "live-class",
-        subjects: [classItem.title],
-        itemId: classItem._id,
-        program,
-        period: selectedPeriod,
-        method: "payment",
-        valuePrice: selectedPrice.amount,
-      } as any,
-
-      onSuccess: async () => {
-        try {
-          setShowLoadingModal(true);
-          setShowLoadingModal(true);
-          setReload(true);
-
-          setTimeout(() => {
-            setShowLoadingModal(false);
-            setShowCongratsModal(true);
-
-            setTimeout(() => {
-              setShowCongratsModal(false);
-              setSelectedMethod(null);
-              setSelectedPeriod(null);
-              onClose();
-            }, 4000);
-          }, 7000);
-        } catch (_error) {
-          setAlert({
-            message: "Payment succeeded, but verification failed.",
-            status: "error",
-          });
-
-          setLoading(false);
-        }
-      },
-      onCancel: () => {
-        setAlert({ message: "Payment cancelled", status: "error" });
-      },
-    });
   };
 
   // monnify section

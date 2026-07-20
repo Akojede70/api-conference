@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Button, Modal } from "../../../components/shared";
-import { Mark, PaystackIcon, MonnifyIcon } from "../../../assets/icon";
+import { Mark, MonnifyIcon } from "../../../assets/icon";
 import type { PaymentModalProps } from "../../../types/exam";
 
 interface ExamPreparingModalProps {
@@ -47,40 +47,35 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   open,
   setOpen,
   studentSubject,
-  handlePayStackPayment,
   program,
   handleMonnifyPayment,
 }) => {
-  const [selectedMethod, setSelectedMethod] = useState<"Paystack" | "Monnify">(
-    "Paystack",
-  );
+  const [selectedMethod] = useState<"Monnify">("Monnify");
 
   const pay = (amount: number, period: string) =>
-    selectedMethod === "Paystack"
-      ? handlePayStackPayment(amount, period)
-      : handleMonnifyPayment(amount, period);
+    handleMonnifyPayment(amount, period);
 
   return (
     <Modal
       open={open}
       onClose={() => setOpen(false)}
-      className="w-[95%] md:w-[90%] lg:w-[31%]"
+      className="w-[95%] md:w-[85%] lg:w-[46%]"
     >
-      <div className="flex  flex-col items-center justify-center p-6">
+      <div className="flex  flex-col items-center justify-center p-6 sm:p-8 bg-white">
         <div>
           {program === "Jamb" || program === "Waec" ? (
             <div>
-              <h1>
+              <h1 className="text-base sm:text-lg font-bold leading-snug text-center">
                 Unlock Unlimited {program} Practice (
                 {studentSubject?.join(", ")}, and More)
               </h1>
-              <p className="text-xs text-gray-500 mt-[10px] mb-[30px]">
+              <p className="text-sm text-gray-500 mt-3 mb-6 leading-relaxed text-center bg-[#e8f1f9] rounded-[10px] p-4">
                 Get full access to practice your complete {program} subject
                 combination with no limits. Study at your own pace, repeat
                 questions as many times as you want, and build real exam
                 confidence.
               </p>
-              <h2>🎯 What You Get</h2>
+              <h2 className="text-lg font-semibold mb-2">🎯 What You Get</h2>
               <ul className="list-disc">
                 <li>Unlimited practice for your selected subjects</li>
                 <li>Real {program} past questions & answers</li>
@@ -105,24 +100,22 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
         <h6 className="text-xl font-bold my-[30px]"> Choose Your Plan</h6>
 
-        <div className="grid grid-cols-2 gap-3 mb-6 w-full">
-          {[
-            { name: "Paystack" as const, icon: PaystackIcon },
-            { name: "Monnify" as const, icon: MonnifyIcon },
-          ].map(({ name, icon: Icon }) => (
-            <button
-              key={name}
-              onClick={() => setSelectedMethod(name)}
-              className={`flex items-center justify-center gap-2 border rounded-xl py-3 font-medium transition-all cursor-pointer ${
-                selectedMethod === name
-                  ? "border-blue-600 bg-blue-50 text-blue-700"
-                  : "border-gray-200 hover:border-blue-400"
-              }`}
-            >
-              <Icon />
-              <span>{name}</span>
-            </button>
-          ))}
+        <div className="flex justify-center gap-3 mb-6 w-full">
+          {[{ name: "Monnify" as const, icon: MonnifyIcon }].map(
+            ({ name, icon: Icon }) => (
+              <button
+                key={name}
+                className={`flex items-center justify-center gap-2 border rounded-xl py-3 px-8 w-full max-w-[220px] font-medium transition-all cursor-pointer ${
+                  selectedMethod === name
+                    ? "border-blue-600 bg-blue-50 text-blue-700"
+                    : "border-gray-200 hover:border-blue-400"
+                }`}
+              >
+                <Icon />
+                <span>{name}</span>
+              </button>
+            ),
+          )}
         </div>
 
         <div className="flex flex-col gap-[20px]">

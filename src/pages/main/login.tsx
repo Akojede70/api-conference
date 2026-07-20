@@ -87,7 +87,9 @@ const Login = () => {
 
             const discounts = await getMyDiscounts(payload);
             dispatch(setDiscounts(discounts));
-          } catch (error) {}
+          } catch {
+            // Ignore discount fetch errors; user can still proceed to overview
+          }
 
           navigate("/overview");
         }
