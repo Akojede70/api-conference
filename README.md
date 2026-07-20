@@ -1,108 +1,55 @@
-# EaseReads Dashboard
 
-An educational platform dashboard for students (JUPEB program), built as a Progressive Web App (PWA).
+### How to set the project up
 
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Framework | React 18.3 + TypeScript 5.8 |
-| Build | Vite 7.1 |
-| Styling | Tailwind CSS 4 |
-| State | Redux Toolkit + Redux Persist |
-| Routing | React Router DOM 7 |
-| API | Axios with JWT interceptors |
-| Charts | Chart.js + React Circular Progressbar |
-| Video | HLS.js + React Player |
-| Payments | Paystack |
-| Auth | Google OAuth |
-| PWA | vite-plugin-pwa + Workbox |
-
----
-
-## Features
-
-- **Overview** — Dashboard with streaks, study time, leaderboard, and live lecture info
-- **Textbooks** — Subject/topic browser with document reader
-- **Past Questions** — Legacy exam practice
-- **Exams** — Timed practice exams with scoring and solution review
-- **Quiz** — Quick assessments
-- **Video Tutorials** — HLS video streaming organized by topic
-- **Live Class** — Upcoming class listings
-- **Analytics** — Performance metrics and progress tracking
-- **Subscriptions** — Plans, Paystack payment, and transaction history
-- **Profile / Help / Referrals** — Supporting pages
-
----
-
-## Architecture
-
-- **Routing**: Public auth routes (`/auth/*`) vs protected app routes (`/*`)
-- **State**: Single `auth-slice` managing user credentials, program, streak, and level
-- **API**: Axios instance auto-attaches JWT; 401 responses clear auth and redirect
-- **Services**: Modular service files per domain (`exams.ts`, `textbook.ts`, etc.) in `src/service/`
-- **Types**: All TypeScript interfaces in `src/types/`
-
----
-
-## Code Conventions
-
-### ESLint
-
-All contributors must install the ESLint extension. Rules are configured in `eslint.config.js`:
-
-- No `console.log` statements
-- No unused variables
-- Strict TypeScript usage
-
-You will see red underlines for ESLint violations during development — the app still runs, but **you cannot commit or push to GitHub** without passing all ESLint rules. Familiarize yourself with the errors and how to resolve them.
-
-### TypeScript
-
-- Prefer explicit types over `any`. Using `any` is a last resort and must be disabled per line, not globally.
-- Types for pages are written in `src/types/`. Types for components are written within the component file.
-
-### Error Handling
-
-When working with `try/catch` for API calls, use this pattern to silence unused variable errors:
-
-```ts
-try {
-  // API call
-} catch (err) {
-  void err;
-}
-```
-
----
-
-## Git Workflow
-
-1. Pull the latest `develop` branch
-2. Create a new branch from `develop` and implement your feature
-3. Push your branch and open a PR to `develop`
-4. Once tested and approved, merge into `develop`
-5. `main` is reserved for production releases
-
----
-
-## Environment Variables
-
-Create a `.env` file at the project root with:
-
-```
-VITE_API_URL=<backend API URL>
-VITE_PAYSTACK_PUBLIC_KEY=<Paystack public key>
-VITE_GOOGLE_CLIENT_ID=<Google OAuth client ID>
-```
-
----
 
 ## Getting Started
 
+Clone the repo and install dependencies:
+
 ```bash
-npm install
-npm run dev
+git clone https://github.com/Akojede70/api-conference.git
+cd api-conference
+yarn install
 ```
+
+create a `.env` file at the root of the project:
+
+- `VITE_API_URL` – base URL of the backend API
+- `VITE_GOOGLE_CLIENT_ID` – Google OAuth client ID for login
+
+Then start the dev server:
+
+```bash
+yarn dev
+```
+
+The app runs on Vite's default port (usually `http://localhost:5173`).
+
+
+
+
+
+## Payments (Monnify)
+
+The app supports a payment providers, Monnify, used across textbook orders, subscriptions, live classes, and exam payments.
+
+Monnify checkout works as a full-page redirect rather than an in-page modal. When a user picks Monnify, the app calls the backend to initialize a transaction and get a checkout URL, then redirects the user to Monnify's hosted payment page. When Monnify redirects back, a global handler picks up the payment reference from the URL and calls the backend to verify the transaction before showing success or failure.
+
+Backend endpoints used:
+- Initialize transaction: `POST /student/monnify/initialize-transaction`
+- Verify transaction: `GET /student/monnify/verify-transaction`
+
+
+
+
+## Problem & Story
+
+JUPEB requires students to study 3 courses, and each course typically needs about 4 textbooks. At ₦7,000–₦8,000 per book (before printing/photocopy costs, which keep rising with paper prices), that's roughly ₦28,000–₦32,000 in textbooks *per course* — and ₦84,000–₦96,000 across all 3 courses for one student. For many Nigerian families, that's before live class access, past questions, or exam fees are even factored in.
+
+Physical textbooks are the single biggest cost driver in a JUPEB student's prep — not tuition, not exams. If that cost could be broken, the rest of the platform becomes accessible too.
+
+**What we built:** we digitized and bundled the required textbooks for each course into the platform itself, at a fraction of the physical cost (≈₦_____ vs ≈₦90,000+ for physical copies), and built everything a student needs around that bundle: live classes, practice questions, past questions, and exam access — all in one place instead of scattered across bookshops, tutors, and printers.
+
+**Why Monnify:** once the offer was affordable, the barrier moved to payment. This isn't a checkout for a one-off purchase — it's what stands between a student and every course, every textbook bundle, every live class. It had to work reliably for how Nigerian families actually pay, including bank transfer, not just card. So Monnify was integrated alongside Paystack to make sure a failed card isn't the reason a student can't access material they need.
+
+Instead of a parent finding ₦90,000+ for textbooks across three courses, they pay once, affordably, through a checkout that works whether they have a card or not — and the student is reading the material minutes later, not weeks later after chasing down secondhand copies.

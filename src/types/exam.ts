@@ -85,7 +85,6 @@ export interface PaymentModalProps {
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
 
-  handlePayStackPayment: (amount: number, price: string) => void;
   handleMonnifyPayment: (amount: number, price: string) => void;
   studentSubject?: string[];
   program: string;

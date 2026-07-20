@@ -3,7 +3,7 @@ import React from "react";
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
-  // eslint-disable-next-line no-unused-vars
+
   onPageChange: (page: number) => void;
 }
 
@@ -74,7 +74,7 @@ const Pagination: React.FC<PaginationProps> = ({
           <span key={index} className="px-3 py-1 text-gray-700">
             {page}
           </span>
-        )
+        ),
       )}
       <button
         onClick={() => onPageChange(currentPage + 1)}

@@ -59,7 +59,7 @@ const PasswordVerification = () => {
 
   const handleKeyDown = (
     index: number,
-    e: React.KeyboardEvent<HTMLInputElement>
+    e: React.KeyboardEvent<HTMLInputElement>,
   ) => {
     if (e.key === "Backspace" && !inputValues[index] && index > 0) {
       inputRefs.current[index - 1]?.focus();
@@ -72,7 +72,7 @@ const PasswordVerification = () => {
         | React.KeyboardEvent<HTMLInputElement>
         | React.FormEvent<HTMLFormElement>
         | React.MouseEvent<HTMLDivElement, MouseEvent>
-        | React.ChangeEvent<HTMLInputElement>
+        | React.ChangeEvent<HTMLInputElement>,
     ) {
       e.preventDefault();
       try {
@@ -85,7 +85,7 @@ const PasswordVerification = () => {
         if (response?.data?.resetToken) {
           sessionStorage.setItem(
             "resetToken",
-            response.data.resetToken.toString()
+            response.data.resetToken.toString(),
           );
         }
         setShowAlert(true);
@@ -95,13 +95,11 @@ const PasswordVerification = () => {
           setShowAlert(false);
           navigate("../create-password");
         }, 3000);
-
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (error: any) {
         if (error.response) {
           setShowAlert(true);
           setAlertMessage(
-            error.response?.data?.message || "Something went wrong"
+            error.response?.data?.message || "Something went wrong",
           );
           setAlertStatus("error");
           setTimeout(() => setShowAlert(false), 4000);

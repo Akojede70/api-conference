@@ -81,7 +81,7 @@ const ProgramSelect = () => {
         const discounts = await getMyDiscounts(payload);
         dispatch(setDiscounts(discounts));
         setLoading(false);
-      } catch (error: any) {
+      } catch {
         setLoading(false);
       }
     };
@@ -240,7 +240,9 @@ const ProgramSelect = () => {
         {/* Register New Program */}
         <button
           onClick={handleRegisterNew}
-          disabled={availablePrograms && availablePrograms.length > 0 ? false : true}
+          disabled={
+            availablePrograms && availablePrograms.length > 0 ? false : true
+          }
           className={`mt-8 sm:mt-10 flex items-center justify-center gap-2 border-2 border-dashed border-[#106EBE] text-[#106EBE] font-semibold w-full sm:w-auto px-8 py-4 rounded-xl bg-white hover:bg-blue-50 transition-colors cursor-pointer ${availablePrograms && availablePrograms.length > 0 ? "opacity-100 cursor-pointer" : "opacity-50 cursor-not-allowed"}`}
         >
           <span className="text-2xl leading-none">+</span>

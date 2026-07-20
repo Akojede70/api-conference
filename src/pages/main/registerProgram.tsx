@@ -232,8 +232,8 @@ const RegisterProgram = () => {
       <div className="w-full relative">
         <img src={Laptop} alt="image" className="w-full h-screen" />
         <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-black/32  via-black/45 to-transparent  flex justify-center items-center">
-          <div className="w-[94%] sm:w-[90%] lg:w-[44%] bg-[#f5f5f5] h-[97%] sm:h-[88%]  sm:rounded-[20px] px-[18px] sm:px-[50px] lg:px-[100px]  sm:py-[30px] lg:py-[5px] sm:shadow-lg overflow-y-auto">
-            <div className=" mt-[50px] lg:mt-[2px]">
+          <div className="w-[94%] sm:w-[90%] lg:w-[44%] bg-[#f5f5f5] h-[97%] sm:h-[88%]  sm:rounded-[20px] px-[18px] sm:px-[50px] lg:px-[100px]  py-[40px] sm:py-[40px] lg:py-[50px] sm:shadow-lg overflow-y-auto">
+            <div>
               <h2 className="text-primaryBlue text-3xl font-bold mb-[10px]">
                 Student Information
               </h2>

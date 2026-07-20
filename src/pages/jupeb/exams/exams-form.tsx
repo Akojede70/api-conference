@@ -9,8 +9,6 @@ import { useSelector } from "react-redux";
 import type { ReduxStore } from "../../../redux/store";
 import { Helper } from "../../../components";
 import { PaymentModal } from "./modal";
-import PaystackPop from "@paystack/inline-js";
-import { PAYSTACK_PUBLIC_KEY } from "../../../config/config";
 import { Congratulations } from "../../../assets/icon";
 import { initializeMonnifyTransaction } from "../../../service/payment";
 const { ComponentLoader, Alert } = Helper;
@@ -253,47 +251,6 @@ const ExamForm = () => {
     }
   }, []);
 
-  // const handlePayment = () => {
-  const handlePayStackPayment = async (amount: number, period: string) => {
-    // setSelectedAmount(amount);
-    const paystack = new PaystackPop();
-    paystack.newTransaction({
-      key: PAYSTACK_PUBLIC_KEY,
-      email: String(email),
-      amount: amount * 100,
-      metadata: {
-        type: "exam",
-        email: String(email),
-        userId: userId,
-        id: userId,
-        userName: userName,
-        subjects: studentSubject,
-        program: program,
-        valuePrice: amount,
-        method: "payment",
-        period: period,
-      } as any,
-      onSuccess() {
-        setOpen(false);
-        setShowLoadingModal(true);
-        setShowLoadingModal(true);
-
-        setTimeout(() => {
-          setShowLoadingModal(false);
-          setShowCongratsModal(true);
-
-          setTimeout(() => {
-            setShowCongratsModal(false);
-          }, 4000);
-        }, 7000);
-
-        navigate("/exam-instruction");
-      },
-      onCancel() {},
-    });
-  };
-  // }
-
   const handleMonnifyPayment = async (amount: number, period: string) => {
     try {
       const { checkoutUrl } = await initializeMonnifyTransaction({
@@ -366,7 +323,6 @@ const ExamForm = () => {
                   <PaymentModal
                     open={open}
                     setOpen={setOpen}
-                    handlePayStackPayment={handlePayStackPayment}
                     handleMonnifyPayment={handleMonnifyPayment}
                     studentSubject={studentSubject}
                     program={program!}
@@ -410,7 +366,7 @@ const ExamForm = () => {
                         Year
                       </label>
                       <div
-                        className={`w-full border border-[#dbdbdb] rounded-[10px] h-[50px] flex items-center justify-center ${formList.loadingSection ? "" : "p-0"} ${!formList.selectedYear && formList.selectedTopic.length > 0 ? "opacity-50 bg-gray-100" : ""}`}
+                        className={`w-full border border-[#dbdbdb] rounded-[10px] h-[50px] flex items-center justify-center ${formList.loadingSection ? "" : "p-0"} ${formList.selectedTopic.length > 0 ? "opacity-50 bg-gray-100 pointer-events-none" : ""}`}
                       >
                         {formList.loadingSection ? (
                           <ComponentLoader />
@@ -419,6 +375,7 @@ const ExamForm = () => {
                             name="selectedYear"
                             value={formList.selectedYear}
                             onChange={r.onChange}
+                            disabled={formList.selectedTopic.length > 0}
                             className={`w-full h-full px-2 rounded-[10px] outline-none bg-transparent cursor-pointer ${formList.selectedYear ? "text-black" : "text-[#989898]"}`}
                           >
                             <option value="">Select Year</option>

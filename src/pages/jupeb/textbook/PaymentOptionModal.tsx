@@ -1,17 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { Button, Modal } from "../../../components/shared";
-import PaystackPop from "@paystack/inline-js";
-import paystack from "../../../assets/icon/paystack";
 import monnify from "../../../assets/icon/monnify";
 import referralPoint from "../../../assets/icon/referralPoint";
-// import paystack from "../../../assets/icon/flutterwave";
-// import alatpay from "../../../assets/icon/alatpay";
-// import referralPoint from "../../../assets/icon/referralPoint";
 import Alert from "../../../components/helpers/alert";
 import { useSelector, useDispatch } from "react-redux";
 import type { ReduxStore } from "../../../redux/store";
 import { Congratulations } from "../../../assets/icon";
-import { pointPayment, initializeMonnifyTransaction } from "../../../service/payment";
+import {
+  pointPayment,
+  initializeMonnifyTransaction,
+} from "../../../service/payment";
 import { verifyMyDiscount } from "../../../service/discount";
 import { setDiscounts } from "../../../redux/discount.slice";
 
@@ -48,7 +46,7 @@ const PaymentOptionModal: React.FC<PaymentOptionModalProps> = ({
     message: string;
     status: string;
   } | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(false);
   const [loadingDiscount, setLoadingDiscount] = useState(false);
   const [discountApplied, setDiscountApplied] = useState(false);
   const [discountCode, setDiscountCode] = useState("");
@@ -143,89 +141,11 @@ const PaymentOptionModal: React.FC<PaymentOptionModalProps> = ({
         message: "Please select duration and payment method.",
         status: "error",
       });
-    if (selectedMethod === "Paystack") {
-      paystackPayment();
-    } else if (selectedMethod === "Monnify") {
+    if (selectedMethod === "Monnify") {
       monnifyPayment();
     } else if (selectedMethod === "Referral Points") {
       hanlePointPayment();
     }
-  };
-
-  // payment section
-  const paystackPayment = async () => {
-    if (!selectedPeriod || !selectedMethod)
-      return setAlert({
-        message: "Please select payment method.",
-        status: "error",
-      });
-
-    if (!selectedPrice)
-      return setAlert({
-        message: "Invalid payment period selected.",
-        status: "error",
-      });
-    const paystackPop = new PaystackPop();
-    const reference = `REF-sub-${Math.floor(Math.random() * 100000)}`;
-    paystackPop.newTransaction({
-      key: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY!,
-      reference,
-      amount: finalAmount * 100,
-      email: String(userEmail),
-      metadata: {
-        id: Number(userId),
-        email: String(userEmail),
-        userId: Number(userId),
-        userName: userName,
-        type:
-          type === "textbook"
-            ? "book"
-            : type === "pastquestion"
-              ? "pastquestion"
-              : "video",
-        subjects: [subject.title],
-        itemId: subject.id,
-        program,
-        period: selectedPeriod,
-        method: "payment",
-        valuePrice: selectedPrice.amount,
-        discountCode: discount ? discountCode : "",
-      } as any,
-
-      onSuccess: async () => {
-        try {
-          setShowLoadingModal(true);
-          setShowLoadingModal(true);
-          setReload(true);
-
-          setTimeout(() => {
-            setShowLoadingModal(false);
-            setShowCongratsModal(true);
-
-            setTimeout(() => {
-              setShowCongratsModal(false);
-              setSelectedMethod(null);
-              setSelectedPeriod(null);
-              onClose();
-            }, 4000);
-          }, 8000);
-        } catch (_error) {
-          setAlert({
-            message: "Payment succeeded, but verification failed.",
-            status: "error",
-          });
-          onPaymentResult?.(
-            "Payment succeeded, but verification failed.",
-            "error",
-          );
-          setLoading(false);
-        }
-      },
-      onCancel: () => {
-        // setAlert({ message: "Payment cancelled", status: "error" });
-        onPaymentResult?.("Payment cancelled", "error");
-      },
-    });
   };
 
   // monnify section
@@ -275,6 +195,10 @@ const PaymentOptionModal: React.FC<PaymentOptionModalProps> = ({
         message: "Unable to start Monnify payment. Please try again.",
         status: "error",
       });
+      onPaymentResult?.(
+        "Unable to start Monnify payment. Please try again.",
+        "error",
+      );
     }
   };
 
@@ -333,7 +257,6 @@ const PaymentOptionModal: React.FC<PaymentOptionModalProps> = ({
     }
   };
   const paymentOptions = [
-    { name: "Paystack", icon: paystack },
     { name: "Monnify", icon: monnify },
     { name: "Referral Points", icon: referralPoint },
     // { name: "Flutterwave", icon: flutterwave },

@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { Modal } from "../../../components/shared";
 import { Button } from "../../../components/shared";
-import { IconForReferral, PaystackIcon, MonnifyIcon } from "../../../assets/icon";
-import PaystackPop from "@paystack/inline-js";
+import { IconForReferral, MonnifyIcon } from "../../../assets/icon";
 import { useSelector, useDispatch } from "react-redux";
 import type { ReduxStore } from "../../../redux/store";
-import { pointPayment, initializeMonnifyTransaction } from "../../../service/payment";
+import {
+  pointPayment,
+  initializeMonnifyTransaction,
+} from "../../../service/payment";
 import { Congratulations } from "../../../assets/icon";
 import Alert from "../../../components/helpers/alert";
 import { verifyMyDiscount } from "../../../service/discount";
@@ -47,7 +49,6 @@ const PaymentSubscriptionModal: React.FC<SummaryModalProps> = ({
   const program = useSelector((state: ReduxStore) => state.auth.program);
   const [showLoadingModal, setShowLoadingModal] = useState(false);
   const [showCongratsModal, setShowCongratsModal] = useState(false);
-  const [selectedPeriod, setSelectedPeriod] = useState<string | null>(null);
   const [alert, setAlert] = useState<{
     message: string;
     status: string;
@@ -120,7 +121,6 @@ const PaymentSubscriptionModal: React.FC<SummaryModalProps> = ({
   };
 
   const paymentOptions = [
-    { name: "Paystack", icon: PaystackIcon },
     { name: "Monnify", icon: MonnifyIcon },
     { name: "Referral Points", icon: IconForReferral },
     // { name: "Flutterwave", icon: flutterwave },
@@ -181,7 +181,7 @@ const PaymentSubscriptionModal: React.FC<SummaryModalProps> = ({
       discountPercentage: discount?.percentage || 0,
     };
     try {
-      const data = await pointPayment(payload);
+      await pointPayment(payload);
       setTimeout(() => {
         setShowLoadingModal(false);
         setShowCongratsModal(true);
@@ -189,87 +189,16 @@ const PaymentSubscriptionModal: React.FC<SummaryModalProps> = ({
         setTimeout(() => {
           setShowCongratsModal(false);
           setSelectedMethod(null);
-          setSelectedPeriod(null);
           onClose();
         }, 4000);
       }, 7000);
-    } catch (error) {
+    } catch {
       setShowLoadingModal(false);
       setAlert({
         message: "Point payment failed. Please try again.",
         status: "error",
       });
     }
-  };
-
-  //paystack payment
-  const paystackPayment = async () => {
-    if (!selectedMethod)
-      return setAlert({
-        message: "Please select payment method.",
-        status: "error",
-      });
-
-    const paystackPop = new PaystackPop();
-    const reference = `REF-multipurpose-${Math.floor(Math.random() * 100000)}`;
-    paystackPop.newTransaction({
-      key: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY!,
-      reference,
-      amount: (discountApplied ? finalPrice : totalPrice) * 100,
-      email: String(userEmail),
-      metadata: {
-        id: Number(userId),
-        email: String(userEmail),
-        userId: Number(userId),
-        userName: userName,
-        type: "multipurpose",
-        subjects: summaryData?.subjects || [],
-        videoTutorialSubjects: summaryData?.videoTutorialSubjects || [],
-        itemId: "111111111",
-        program,
-        period: summaryData?.duration ? String(summaryData.duration) : "weekly",
-        method: "payment",
-        valuePrice: setValuePrice,
-        hasVideoTutorial: summaryData?.hasVideoTutorial || false,
-        videoTutorialPrice: summaryData?.videoTutorialPrice || 0,
-        discountCode: discountApplied ? discountCode : null,
-        discountPercentage: discount?.percentage || 0,
-      } as any,
-
-      onSuccess: async (response: any) => {
-        try {
-          setShowLoadingModal(true);
-          setShowLoadingModal(true);
-
-          setTimeout(() => {
-            setShowLoadingModal(false);
-            setShowCongratsModal(true);
-
-            setTimeout(() => {
-              setShowCongratsModal(false);
-              setSelectedMethod(null);
-              setSelectedPeriod(null);
-              onClose();
-            }, 4000);
-          }, 7000);
-        } catch (error) {
-          setTimeout(() => {
-            setAlert({
-              message: "Payment succeeded, but verification failed.",
-              status: "error",
-            });
-          }, 4000);
-        }
-      },
-      onCancel: () => {
-        setTimeout(() => {
-          setAlert({
-            message: "Payment Cancelled.",
-            status: "error",
-          });
-        }, 4000);
-      },
-    });
   };
 
   // monnify payment
@@ -295,7 +224,9 @@ const PaymentSubscriptionModal: React.FC<SummaryModalProps> = ({
           videoTutorialSubjects: summaryData?.videoTutorialSubjects || [],
           itemId: "111111111",
           program,
-          period: summaryData?.duration ? String(summaryData.duration) : "weekly",
+          period: summaryData?.duration
+            ? String(summaryData.duration)
+            : "weekly",
           method: "payment",
           valuePrice: setValuePrice,
           hasVideoTutorial: summaryData?.hasVideoTutorial || false,
@@ -321,9 +252,7 @@ const PaymentSubscriptionModal: React.FC<SummaryModalProps> = ({
 
     setIsProcessingPayment(true);
     try {
-      if (selectedMethod === "Paystack") {
-        await paystackPayment();
-      } else if (selectedMethod === "Monnify") {
+      if (selectedMethod === "Monnify") {
         await monnifyPayment();
       } else if (selectedMethod === "Referral Points") {
         await hanlePointPayment();

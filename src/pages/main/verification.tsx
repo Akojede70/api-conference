@@ -93,8 +93,6 @@ const Verifications = () => {
           setShowAlert(false);
           navigate("../verified");
         }, 2000);
-
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (error: any) {
         if (error.response) {
           setShowAlert(true);
@@ -119,8 +117,6 @@ const Verifications = () => {
         setTimeout(() => {
           setShowAlert(false);
         }, 2000);
-
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (error: any) {
         if (error.response) {
           setShowAlert(true);

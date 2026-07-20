@@ -10,7 +10,6 @@ import {
   // Check,
   // IconForReferral,
   // FlutterWaveIcon,
-  // PaystackIcon,
   // AlatPayIcon,
   // BigEmailIcon,
   // Email,
