@@ -25,7 +25,11 @@ import {
   GetStudentAIInsightByStudentId,
 } from "../../../service/analytics";
 import Spinner from "../../../components/helpers/spinner";
-import type { Insight, InsightCard, StudyPatternData } from "../../../types/analytics";
+import type {
+  Insight,
+  InsightCard,
+  StudyPatternData,
+} from "../../../types/analytics";
 
 ChartJS.register(
   CategoryScale,
@@ -36,7 +40,7 @@ ChartJS.register(
   Title,
   Tooltip,
   Legend,
-  Filler
+  Filler,
 );
 
 // Performance Tab
@@ -65,13 +69,13 @@ const PerformanceTab = () => {
         const dailyTrend = trendResponse.dailyTrend || [];
         const trendLabels = dailyTrend.map((item: any) => item.label);
         const trendValues = dailyTrend.map((item: any) =>
-          Math.round(item.value)
+          Math.round(item.value),
         );
 
         // Map quiz data
         const quizLabels = quizResponse.map((item: any) => item.label);
         const quizValues = quizResponse.map((item: any) =>
-          Math.round(item.value)
+          Math.round(item.value),
         );
 
         // Map strengths and weaknesses
@@ -79,14 +83,14 @@ const PerformanceTab = () => {
           (item: any) => ({
             subject: item.subject,
             score: Math.round(item.percentage),
-          })
+          }),
         );
 
         const improvements = (strengthsResponse.weaknesses || []).map(
           (item: any) => ({
             subject: item.subject,
             score: Math.round(item.percentage),
-          })
+          }),
         );
 
         setPerformanceData({
@@ -179,8 +183,7 @@ const PerformanceTab = () => {
   if (loading) {
     return (
       <div className="flex justify-center items-center">
-        <Spinner paddingTop={10} marginLeft={9}/>
-       
+        <Spinner paddingTop={10} marginLeft={9} />
       </div>
     );
   }
@@ -283,18 +286,17 @@ const StudyPatternTab = () => {
   const studentId = useSelector((state: any) => state.auth.userId);
   const program = useSelector((state: any) => state.auth.program);
 
-
   const [studyPatternData, setStudyPatternData] = useState<StudyPatternData>({
-  weekly: { labels: [], values: [] },
-  timePattern: { labels: [], values: [] },
-  summary: {
-    averageSession: "0hrs",
-    peakTime: "N/A",
-    mostActive: "N/A",
-    preferredSubject: "N/A",
-    quizSuccessRate: "0%",
-  },
-});
+    weekly: { labels: [], values: [] },
+    timePattern: { labels: [], values: [] },
+    summary: {
+      averageSession: "0hrs",
+      peakTime: "N/A",
+      mostActive: "N/A",
+      preferredSubject: "N/A",
+      quizSuccessRate: "0%",
+    },
+  });
 
   const [loading, setLoading] = useState(true);
 
@@ -312,16 +314,16 @@ const StudyPatternTab = () => {
         const weeklyChartData = weeklyResponse.data?.chartData || [];
         const weeklyLabels = weeklyChartData.map((item: any) => item.day);
         const weeklyValues = weeklyChartData.map((item: any) =>
-          Math.round(item.count)
+          Math.round(item.count),
         );
 
         // Map time pattern data
         const activityByHour = patternResponse.activityByHour || {};
         const timeLabels = Object.keys(activityByHour).map(
-          (hour) => `${hour}:00`
+          (hour) => `${hour}:00`,
         );
         const timeValues = Object.values(activityByHour).map((count: any) =>
-          Math.round(count)
+          Math.round(count),
         );
 
         // Map study habits summary
@@ -332,7 +334,7 @@ const StudyPatternTab = () => {
           preferredSubject:
             (habitsResponse.preferredSubjects || []).join(", ") || "N/A",
           quizSuccessRate: `${Math.round(
-            habitsResponse.quizSuccessRate || 0
+            habitsResponse.quizSuccessRate || 0,
           )}%`,
         };
 
@@ -456,7 +458,7 @@ const StudyPatternTab = () => {
   if (loading) {
     return (
       <div className="flex justify-center items-center">
-        <Spinner paddingTop={10} marginLeft={9}/>
+        <Spinner paddingTop={10} marginLeft={9} />
       </div>
     );
   }
@@ -556,7 +558,7 @@ const InsightsTab = () => {
   const program = useSelector((state: any) => state.auth.program);
   // const [insightsData, setInsightsData] = useState([]);
 
-const [insightsData, setInsightsData] = useState<InsightCard[]>([]);
+  const [insightsData, setInsightsData] = useState<InsightCard[]>([]);
 
   const [loading, setLoading] = useState(true);
 
@@ -565,7 +567,7 @@ const [insightsData, setInsightsData] = useState<InsightCard[]>([]);
       try {
         const response = await GetStudentAIInsightByStudentId(
           studentId,
-          program
+          program,
         );
 
         // Convert object response to array and filter out the message
@@ -581,19 +583,19 @@ const [insightsData, setInsightsData] = useState<InsightCard[]>([]);
 
         // setInsightsData(insightsArray);
         const insightsArray: InsightCard[] = Object.entries(response)
-  .filter(([key]) => key !== "message")
-  .map(([, insight]) => {
-    const i = insight as Insight; // <-- simple type assertion
-    return {
-      type: i.color ?? "info",
-      title: i.title ?? "AI Insight",
-      description: i.message ?? "Personalized learning insight",
-      icon: "fx",
-      color: i.color ?? "blue",
-    };
-  });
+          .filter(([key]) => key !== "message")
+          .map(([, insight]) => {
+            const i = insight as Insight; // <-- simple type assertion
+            return {
+              type: i.color ?? "info",
+              title: i.title ?? "AI Insight",
+              description: i.message ?? "Personalized learning insight",
+              icon: "fx",
+              color: i.color ?? "blue",
+            };
+          });
 
-setInsightsData(insightsArray);
+        setInsightsData(insightsArray);
       } catch (err) {
         void err;
       } finally {
@@ -632,7 +634,7 @@ setInsightsData(insightsArray);
   if (loading) {
     return (
       <div className="flex justify-center items-center">
-        <Spinner paddingTop={10} marginLeft={9}/>
+        <Spinner paddingTop={10} marginLeft={9} />
       </div>
     );
   }
